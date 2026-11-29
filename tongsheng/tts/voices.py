@@ -108,7 +108,33 @@ class VoiceProfile:
             profile.reference = str(voice.get("reference") or profile.reference)
             profile.reference_text = str(voice.get("reference_text") or profile.reference_text)
             profile.mode = str(voice.get("mode") or profile.mode)
+        _repair_local_paths(profile)
         return profile
+
+
+def _repair_local_paths(profile: VoiceProfile) -> None:
+    """A copied PrivateVoice character keeps absolute paths to the old machine.
+
+    When such a path is gone, fall back to the checkpoint of the same name that
+    sits inside the character folder, so a plain copy keeps working.
+    """
+    root = profile.root
+    for attr in ("gpt_ckpt", "sovits_live", "sovits_rec"):
+        value = getattr(profile, attr)
+        if not value:
+            continue
+        candidate = Path(value)
+        if candidate.is_absolute() and candidate.exists():
+            continue
+        local = root / "checkpoints" / candidate.name
+        if local.exists():
+            setattr(profile, attr, str(local))
+    ref = Path(profile.reference)
+    if not (ref if ref.is_absolute() else root / ref).exists():
+        for alt in ("reference.wav", "dataset/reference.wav"):
+            if (root / alt).exists():
+                profile.reference = alt
+                break
 
 
 class VoiceStore:
@@ -132,7 +158,7 @@ class VoiceStore:
             if not cfg.exists():
                 continue
             try:
-                data = json.loads(cfg.read_text(encoding="utf-8"))
+                data = json.loads(cfg.read_text(encoding="utf-8-sig"))
             except (OSError, json.JSONDecodeError) as exc:
                 log.warning("bad voice profile %s: %s", cfg, exc)
                 continue
@@ -169,7 +195,7 @@ class VoiceStore:
             if not cfg.exists():
                 continue
             try:
-                data = json.loads(cfg.read_text(encoding="utf-8", errors="replace"))
+                data = json.loads(cfg.read_text(encoding="utf-8-sig", errors="replace"))
             except (OSError, json.JSONDecodeError):
                 continue
             profile = _profile_from_private_voice(folder, data, self.PV_PREFIX)
@@ -206,7 +232,7 @@ class VoiceStore:
         data: dict[str, Any] = {}
         if cfg_path.exists():
             try:
-                data = json.loads(cfg_path.read_text(encoding="utf-8"))
+                data = json.loads(cfg_path.read_text(encoding="utf-8-sig"))
             except json.JSONDecodeError:
                 data = {}
         name = display_name or str(data.get("name") or src.name)

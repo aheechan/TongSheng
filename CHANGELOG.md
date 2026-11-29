@@ -13,6 +13,9 @@
 - 删除保护：`pv:` 音色在音色库里不可删除（删除会连带删掉 PrivateVoice 的角色目录），
   只提示去 PrivateVoice 管理
 - 训练出来的音色仍写入同声自己的 `voice-repository`，两套来源互不干扰
+- **复制即用**：把 `PrivateVoice\characters\<角色>` 整个复制进 `voice-repository\` 也能用，
+  两种 profile 结构都会解析；绝对路径失效时按 `checkpoints\<同名文件>` 回落；
+  profile 带 BOM 亦可读取
 
 ## beta r3: TongSheng-1.1.11-beta-TextRec_mode
 
