@@ -2,6 +2,16 @@
 
 ## beta: TongSheng-1.1.11-beta-PVVoice
 
+与 PrivateVoice 音色互通（改为「复制即用」，不实时读取 A 的目录）：
+
+- 音色只从 `voice-repository\` 读取；把 `PrivateVoice\characters\<角色>` 复制进来即可使用
+- 兼容 PrivateVoice 的嵌套 profile（`voice.gpt_ckpt` / `voice.sovits_ckpt`）
+- 绝对路径失效时回落到角色目录内 `checkpoints\<同名文件>`
+- `profile.json` 带 BOM 也能读取
+- 去掉了实时读取 `PrivateVoice\characters` 与 `pv:` 前缀音色
+
+## beta: TongSheng-1.1.11-beta-PVVoice
+
 新增「直接使用 PrivateVoice 训练结果」：不再需要导入，同声直接把
 `PrivateVoice\characters\*` 作为音色来源读取。
 
